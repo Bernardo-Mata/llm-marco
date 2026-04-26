@@ -3,210 +3,315 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Test Chatbot Gemini</title>
+    <title>Hey Banco - Mis Productos</title>
     <style>
-        /* CSS Sencillo y moderno */
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #ffffff;
-            color: #000000;
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", sans-serif; }
+        body { background-color: #000; color: #fff; height: 100vh; display: flex; justify-content: center; overflow: hidden; }
+        
+        .phone-container {
+            width: 100%;
+            max-width: 414px;
+            height: 100vh;
+            background-color: #1a1a1a;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border: 2px solid #333;
+        }
+
+        /* Header */
+        .header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #0d0d12;
+        }
+        .header .logo-area { display: flex; align-items: baseline; gap: 2px; }
+        .header .logo-area .hey-label { font-weight: 800; font-style: italic; font-size: 22px; color: #fff; }
+        .header .logo-area .user-name { font-size: 18px; margin-left: 8px; color: #fff; }
+        .header .icons { display: flex; gap: 15px; font-size: 20px; }
+
+        /* Content */
+        .content {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            padding-bottom: 100px;
+        }
+        .product-item {
+            background-color: #262626;
+            padding: 18px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Footer Nav */
+        .footer-nav {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 75px;
+            background-color: #1a1a1a;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid #333;
+            z-index: 10;
+        }
+        .nav-item { text-align: center; font-size: 10px; color: #888; cursor: pointer; }
+        .javi-trigger {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background: conic-gradient(#f03e3e, #7950f2, #1c7ed6, #f03e3e);
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            margin: 0;
+            margin-top: -30px;
+            border: 4px solid #1a1a1a;
+            cursor: pointer;
+            z-index: 11;
         }
-        .chat-container {
-            width: 100%;
-            max-width: 500px;
-            background-color: #f5f5f5;
-            border-radius: 10px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            display: flex;
+        .javi-trigger span { font-size: 10px; font-weight: bold; color: #fff; }
+
+        /* Chat Overlay - NEW UI FROM IMAGE */
+        #chatOverlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            bottom: 85px;
+            background-color: #eff2f5;
+            border-radius: 35px;
+            z-index: 100;
+            display: none;
             flex-direction: column;
-            height: 80vh;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+            color: #000;
+            overflow: hidden;
+            border: 1px solid #ddd;
         }
-        .chat-header {
-            background-color: #3f51b5;
-            padding: 15px;
-            text-align: center;
-            border-top-left-radius: 10px;
-            border-top-right-radius: 10px;
-            font-weight: bold;
+
+        .chat-ui-header {
+            padding: 25px 20px 10px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
-        .chat-box {
+        .chat-ui-header .logo-area { display: flex; align-items: baseline; gap: 5px; }
+        .chat-ui-header .logo-area .hey { font-weight: 900; font-size: 28px; }
+        .chat-ui-header .logo-area .banco { font-weight: 300; font-size: 26px; color: #333; }
+        .chat-ui-header .controls { font-size: 24px; font-weight: bold; cursor: pointer; color: #333; }
+
+        .chat-messages {
             flex-grow: 1;
-            padding: 20px;
+            padding: 10px 20px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
             gap: 15px;
         }
-        .mensaje {
-            max-width: 80%;
-            padding: 10px 15px;
-            border-radius: 15px;
-            line-height: 1.4;
-            word-wrap: break-word;
-        }
-        .usuario {
-            background-color: #3f51b5;
-            color: #ffffff;
-            align-self: flex-end;
-            border-bottom-right-radius: 2px;
-        }
-        .ia {
-            background-color: #4CAF50;
-            color: #ffffff;
-            align-self: flex-start;
-            border-bottom-left-radius: 2px;
-        }
-        .input-area {
-            display: flex;
-            padding: 15px;
-            background-color: #eeeeee;
-            border-bottom-left-radius: 10px;
-            border-bottom-right-radius: 10px;
-        }
-        input[type="text"] {
-            flex-grow: 1;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-r000000us: 5px;
-            background-color: #ffffff;
-            color: #333;
-            outline: none;
-        }
-        button {
-            background-color: #3f51b5;
-            color: white;
+        
+        .welcome-view { display: flex; flex-direction: column; align-items: center; margin-top: 5px; }
+        .bot-intro { display: flex; align-items: center; gap: 15px; width: 100%; margin-bottom: 25px; }
+        .bot-intro img { width: 140px; }
+        .bot-intro .text { font-size: 16px; line-height: 1.4; color: #111; font-weight: 500; }
+        
+        .btn-option {
+            background-color: #fff;
+            color: #111;
             border: none;
-            padding: 10px 20px;
-            margin-left: 10px;
-            border-radius: 5px;
+            padding: 15px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            width: 100%;
+            max-width: 280px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
             cursor: pointer;
-            font-weight: bold;
-            transition: background-color 0.2s;
+            text-align: center;
         }
-        button:hover {
-            background-color: #303f9f;
+
+        .chat-footer {
+            padding: 15px 25px 30px 25px;
+            background-color: transparent;
         }
-        button:disabled {
-            background-color: #666;
-            cursor: not-allowed;
+        .input-wrapper {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 5px 15px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
         }
-        .cargando {
-            align-self: flex-start;
-            color: #888;
-            font-style: italic;
-            font-size: 0.9em;
-            display: none;
+        .input-wrapper input {
+            flex-grow: 1;
+            padding: 12px 5px;
+            border: none;
+            font-size: 15px;
+            outline: none;
+            color: #111;
         }
+        .input-wrapper input::placeholder { color: #ccc; }
+        
+        .action-icons { display: flex; align-items: center; gap: 15px; }
+        .mic-icon { font-size: 22px; color: #333; cursor: pointer; }
+        .send-icon { font-size: 26px; color: #111; cursor: pointer; transform: rotate(45deg); display: inline-block; }
+
+        .bubble { max-width: 85%; padding: 12px 16px; border-radius: 12px; font-size: 14px; line-height: 1.5; margin-bottom: 5px; }
+        .ia { background-color: #fff; align-self: flex-start; border-left: 5px solid #005677; box-shadow: 0 3px 10px rgba(0,0,0,0.08); }
+        .user { background-color: #fff; align-self: flex-end; border: 1px solid #efefef; box-shadow: 0 3px 10px rgba(0,0,0,0.08); }
     </style>
 </head>
 <body>
-    <script>
-        // Verificación de sesión antes de mostrar nada
-        if (localStorage.getItem('isLoggedIn') !== 'true') {
-            window.location.href = '/login';
-        }
-    </script>
-
-    <div class="chat-container">
-        <div class="chat-header">
-            Chatbot de Prueba (Gemini + FastAPI)
-            <button onclick="logout()" style="float: right; padding: 2px 8px; font-size: 12px; margin: 0; background: #ff5252;">Salir</button>
+    <div class="phone-container">
+        <div class="header">
+            <div class="logo-area">
+                <span class="hey-label">hey,</span>
+                <span id="userNameLabel" class="user-name">...</span>
+            </div>
+            <div class="icons">⚙️ 👤</div>
         </div>
         
-        <div class="chat-box" id="chatBox">
-            <div class="mensaje ia" id="saludoIA">¡Hola!</div>
-            <div class="cargando" id="indicadorCarga">La IA está escribiendo...</div>
+        <div class="content">
+            <h2 style="font-size:16px; margin-bottom:20px;">Mis productos contratados</h2>
+            <div class="product-item">💰 Cuentas</div>
+            <div class="product-item">💳 Tarjeta de crédito</div>
+            <div class="product-item">🧡 Recompensas</div>
+            <div class="product-item">📊 Fondos de inversión</div>
+            <div class="product-item">🛡️ Seguros</div>
         </div>
 
-        <form class="input-area" id="chatForm">
-            <input type="text" id="mensajeInput" placeholder="Escribe un mensaje..." autocomplete="off">
-            <button type="submit" id="btnEnviar">Enviar</button>
-        </form>
+        <div id="chatOverlay">
+            <div class="chat-ui-header">
+                <div class="logo-area">
+                    <span class="hey">hey,</span>
+                    <span class="banco">banco</span>
+                </div>
+                <div class="controls">
+                    <span onclick="confirmClearChat()" style="margin-right: 15px; cursor: pointer;">✖</span>
+                    <span onclick="toggleChat()" style="cursor: pointer;">−</span>
+                </div>
+            </div>
+
+            <!-- Modal de confirmación para borrar chat -->
+            <div id="clearChatModal" style="display:none; position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; justify-content:center; align-items:center;">
+                <div style="background:#fff; padding:25px; border-radius:15px; width:80%; text-align:center; box-shadow:0 5px 15px rgba(0,0,0,0.3);">
+                    <p style="font-weight:bold; margin-bottom:20px; font-size:16px;">¿Deseas eliminar la conversación actual?</p>
+                    <div style="display:flex; gap:10px; justify-content:center;">
+                        <button onclick="clearChat()" style="background:#000; color:#fff; border:none; padding:10px 20px; border-radius:20px; font-weight:bold; cursor:pointer;">Sí, borrar</button>
+                        <button onclick="closeClearModal()" style="background:#eee; color:#333; border:none; padding:10px 20px; border-radius:20px; font-weight:bold; cursor:pointer;">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div id="welcomeView" class="welcome-view">
+                    <div class="bot-intro">
+                        <img src="img/havi.png" alt="Bot">
+                        <div id="welcomeText" class="text">
+                            ¡Hola! Soy HeyBot,<br>
+                            tu asistente virtual.<br>
+                            ¡Chatea conmigo!
+                        </div>
+                    </div>
+                    
+                    <div class="btn-option" onclick="sendQuickMessage('Fondos de inversión')">Fondos de inversión</div>
+                    <div class="btn-option" onclick="sendQuickMessage('Consultar un estado de cuenta')">Consultar un estado de cuenta</div>
+                    <div class="btn-option" onclick="sendQuickMessage('Realizar una transferencia')">Realizar una transferencia</div>
+                </div>
+            </div>
+
+            <div class="chat-footer">
+                <div class="input-wrapper">
+                    <input type="text" id="chatInput" placeholder="Escriba algo ..." autocomplete="off">
+                    <div class="action-icons">
+                        <span class="mic-icon" onclick="alert('Función de audio de ejemplo')">🎤</span>
+                        <span class="send-icon" onclick="handleSend()">➤</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-nav">
+            <div class="nav-item">🏠<br>Inicio</div>
+            <div class="nav-item">💳<br>Pagos</div>
+            <div class="javi-trigger" onclick="toggleChat()"><span>HAVI</span></div>
+            <div class="nav-item">⇄<br>Transferir</div>
+            <div class="nav-item">📩<br>Buzón</div>
+        </div>
     </div>
 
     <script>
-        // Lógica en Vanilla JS
-        const form = document.getElementById('chatForm');
-        const input = document.getElementById('mensajeInput');
-        const chatBox = document.getElementById('chatBox');
-        const indicadorCarga = document.getElementById('indicadorCarga');
-        const btnEnviar = document.getElementById('btnEnviar');
-        const saludoIA = document.getElementById('saludoIA');
+        if (localStorage.getItem("isLoggedIn") !== "true") window.location.href = "/login.html";
+        const name = localStorage.getItem("username") || "Eduardo";
+        document.getElementById("userNameLabel").textContent = "hola " + name;
+        
+        // Personalizar saludo del bot
+        const welcomeFragment = `¡Hola ${name}! Soy HeyBot,<br>tu asistente virtual.<br>¡Chatea conmigo!`;
+        const welcomeText = document.getElementById("welcomeText");
+        if (welcomeText) welcomeText.innerHTML = welcomeFragment;
 
-        // Personalizar saludo
-        const nombreUsuario = localStorage.getItem('username') || 'Invitado';
-        saludoIA.textContent = `¡Hola ${nombreUsuario}! Soy tu bot de Hey Banco configurado para ayudarte. ¿En qué puedo apoyarte hoy?`;
-
-        // Función para agregar mensajes a la pantalla
-        function agregarMensaje(texto, remitente) {
-            const div = document.createElement('div');
-            div.classList.add('mensaje', remitente);
-            div.textContent = texto;
-            
-            // Insertamos el mensaje justo antes del indicador de carga
-            chatBox.insertBefore(div, indicadorCarga);
-            // Hacemos scroll hacia abajo automáticamente
-            chatBox.scrollTop = chatBox.scrollHeight;
+        function toggleChat() { 
+            const o = document.getElementById("chatOverlay"); 
+            o.style.display = o.style.display === "flex" ? "none" : "flex"; 
         }
 
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault(); // Evitamos que la página se recargue
-            
-            const textoMensaje = input.value.trim();
-            if (!textoMensaje) return;
+        function confirmClearChat() {
+            document.getElementById("clearChatModal").style.display = "flex";
+        }
 
-            // 1. Mostrar el mensaje del usuario
-            agregarMensaje(textoMensaje, 'usuario');
-            input.value = ''; // Limpiamos el input
-            
-            // 2. Bloquear UI y mostrar que está cargando
-            btnEnviar.disabled = true;
-            input.disabled = true;
-            indicadorCarga.style.display = 'block';
-            chatBox.scrollTop = chatBox.scrollHeight;
+        function closeClearModal() {
+            document.getElementById("clearChatModal").style.display = "none";
+        }
 
-            try {
-                // 3. Hacer la petición a FastAPI
-                // Asegúrate de que esta URL coincida con la que te da uvicorn
-                const respuesta = await fetch('http://127.0.0.1:8000/chat', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ texto: textoMensaje })
-                });
-
-                const data = await respuesta.json(); // Leemos el JSON sin importar si falló
-
-                if (!respuesta.ok) {
-                    // Si FastAPI nos manda el error 500, imprimimos el 'detail' que configuramos en Python
-                    throw new Error(`Error del servidor: ${data.detail || respuesta.status}`);
-                }
-
-                // 4. Mostrar la respuesta de Gemini
-                agregarMensaje(data.respuesta, 'ia');
-
-            } catch (error) {
-                console.error('Error:', error);
-                agregarMensaje('❌ Hubo un error al conectar con el backend. ¿Está encendido el servidor Uvicorn?', 'ia');
-            } finally {
-                // 5. Restaurar la UI
-                btnEnviar.disabled = false;
-                input.disabled = false;
-                indicadorCarga.style.display = 'none';
-                input.focus(); // Devolver el cursor al input
+        function clearChat() {
+            const chatMessages = document.getElementById("chatMessages");
+            // Mantener solo el welcomeView si existe
+            const welcome = document.getElementById("welcomeView");
+            chatMessages.innerHTML = "";
+            if (welcome) {
+                welcome.style.display = "flex";
+                chatMessages.appendChild(welcome);
             }
-        });
-
-        function logout() {
-            localStorage.removeItem('isLoggedIn');
-            window.location.href = '/login';
+            closeClearModal();
         }
+
+        async function handleSend() {
+            const i = document.getElementById("chatInput");
+            const t = i.value.trim(); if(!t) return;
+            i.value="";
+            const w = document.getElementById("welcomeView");
+            if(w) w.style.display = "none";
+            addM(t, "user");
+            try {
+                const r = await fetch("/chat", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({texto: t}) });
+                const d = await r.json(); addM(d.respuesta, "ia");
+            } catch(e) { addM("Error al conectar con Javi.", "ia"); }
+        }
+
+        function addM(t, s) {
+            const m = document.createElement("div"); 
+            m.className = "bubble " + s; 
+            m.innerText = t;
+            const c = document.getElementById("chatMessages");
+            c.appendChild(m);
+            c.scrollTop = c.scrollHeight;
+        }
+
+        function sendQuickMessage(t) {
+            document.getElementById("chatInput").value = t;
+            handleSend();
+        }
+
+        document.getElementById("chatInput").addEventListener("keypress", (e) => {
+            if (e.key === "Enter") handleSend();
+        });
     </script>
 </body>
 </html>

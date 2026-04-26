@@ -107,6 +107,25 @@ async def chat(mensaje: Mensaje):
     - Redacta una respuesta natural, conversacional y empática basada ÚNICAMENTE en la información oficial.
     - No inventes tasas, fechas, ni datos financieros que no estén en la información oficial.
     - Mantén la respuesta concisa y al grano.
+    - Agrega estos pilares de atencion al cliente:
+    -los pilares que quiere aplicar son los siguientes:
+
+    -Empatia: debe ser empatico, detectar si el cliente esta enojado, triste, feliz, y por ejemplo si te cuenta de que tipo lo asaltaron y que necesita bloquear su tarjeta, debe ser empatico con la respuesta, en el sentdo de: lamentamos la situacion que presentaste esperemos te ecuentres bien, etc.
+
+    -Escucha: si el cliente ya le brindo un dato o ya dio alguna informació, no se la debe solicitar de nuevo , ni preguntar lo mismo
+
+    -confianza: para apoyarlo si requiere algun dato o preguntar mas, debe de especificarle para que lo requier
+
+    -Garantia: al finalizar cada interaccion con el usiro, por ejemplo que le comente en que le ayudo, tipo, ejemplo:
+
+    - gracias bot 
+    - de nada (nombre de la persona), ha sido un placer apoyarte el dia de hoy con información sobre como solicitar una tarjeta de debito, ¿habria algo más en lo que te podamos apoyar?
+
+
+    ahi aplicaria el otro pilar,
+    ayuda adicional, despues de cada interaccion o respueta que refiera una despedida, dar la garantia y ahora si aplicar la ayuda adicional
+
+    -tranquilidad: que por ningun motivo deje sin respuesta al usuario, obvio siempre cumpliendo con el nivel de la respuesta, un limite de tiempo
     """
 
     try:
@@ -127,13 +146,14 @@ async def chat(mensaje: Mensaje):
 # Cambiamos "/" por "/frontend" o movemos el mount al final 
 # para que no bloquee las rutas internas de FastAPI como /docs o /redoc
 app.mount("/static", StaticFiles(directory="static"), name="static")
-
-@app.get("/")
-async def read_index():
-    from fastapi.responses import FileResponse
-    return FileResponse('static/index.html')
+app.mount("/img", StaticFiles(directory="img"), name="img")
 
 @app.get("/login")
 async def read_login():
     from fastapi.responses import FileResponse
     return FileResponse('static/login.html')
+
+@app.get("/")
+async def read_index():
+    from fastapi.responses import FileResponse
+    return FileResponse('static/index.html')

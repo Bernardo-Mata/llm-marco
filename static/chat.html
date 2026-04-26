@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hey Banco - Mis Productos</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", sans-serif; }
+        body { background-color: #000; color: #fff; height: 100vh; display: flex; justify-content: center; overflow: hidden; }
+        
+        .phone-container {
+            width: 100%;
+            max-width: 414px;
+            height: 100vh;
+            background-color: #1a1a1a;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border: 2px solid #333;
+        }
+
+        /* Header */
+        .header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #0d0d12;
+        }
+        .header .logo-area { display: flex; align-items: center; gap: 10px; }
+        .header .logo-area .hey-label { font-weight: 800; font-style: italic; font-size: 20px; }
+        .header .logo-area .user-name { font-size: 18px; margin-left: 5px; }
+        .header .icons { display: flex; gap: 15px; font-size: 20px; }
+
+        /* Content */
+        .content {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            padding-bottom: 100px;
+        }
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .section-title h2 { font-size: 16px; font-weight: bold; }
+        .section-title a { color: #5c7cfa; font-size: 12px; text-decoration: none; }
+
+        .product-item {
+            background-color: #262626;
+            padding: 18px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+        }
+        .product-item .icon { font-size: 24px; width: 30px; }
+        .product-item .info { flex-grow: 1; }
+        .product-item .info .name { font-weight: bold; font-size: 14px; }
+        .product-item .info .status { 
+            display: inline-block;
+            background-color: #341a4a; 
+            color: #d1b8ff; 
+            font-size: 10px; 
+            padding: 3px 10px; 
+            border-radius: 12px;
+            margin-top: 6px;
+        }
+        .product-item .amount-placeholder {
+            width: 80px;
+            height: 20px;
+            background-color: #000;
+            border-radius: 2px;
+        }
+
+        /* Footer Nav */
+        .footer-nav {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 75px;
+            background-color: #1a1a1a;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid #333;
+            z-index: 10;
+        }
+        .nav-item { text-align: center; font-size: 10px; color: #888; cursor: pointer; }
+        .nav-item i { display: block; font-size: 20px; margin-bottom: 4px; }
+        .nav-item.active { color: #fff; }
+
+        /* JAVI Button Central */
+        .javi-trigger {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background: conic-gradient(#f03e3e, #7950f2, #1c7ed6, #f03e3e);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: -30px;
+            border: 4px solid #1a1a1a;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+            z-index: 11;
+        }
+        .javi-trigger:active { transform: scale(0.9); }
+        .javi-trigger span { font-size: 10px; font-weight: bold; color: #fff; }
+
+        /* Chat Overlay */
+        #chatOverlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            bottom: 85px;
+            background-color: #eff2f5;
+            border-radius: 35px;
+            z-index: 100;
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+            color: #000;
+            overflow: hidden;
+            border: 1px solid #ddd;
+        }
+
+        .chat-ui-header {
+            padding: 25px 20px 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chat-ui-header .logo-area { display: flex; align-items: baseline; gap: 5px; }
+        .chat-ui-header .logo-area .hey { font-weight: 900; font-size: 26px; }
+        .chat-ui-header .logo-area .banco { font-weight: 400; font-size: 24px; color: #333; }
+        .chat-ui-header .controls { display: flex; gap: 15px; font-size: 22px; font-weight: bold; cursor: pointer; color: #333; }
+
+        .chat-messages {
+            flex-grow: 1;
+            padding: 10px 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .welcome-view { display: flex; flex-direction: column; align-items: center; margin-top: 10px; }
+        .bot-intro { display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 20px; }
+        .bot-intro img { width: 130px; }
+        .bot-intro .text { font-size: 15px; line-height: 1.4; color: #111; font-weight: 500; }
+        
+        .bubble {
+            max-width: 85%;
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 5px;
+        }
+        .bubble.ia { 
+            background-color: #fff; 
+            align-self: flex-start; 
+            border-left: 5px solid #005677; 
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08); 
+        }
+        .bubble.user { 
+            background-color: #fff; 
+            align-self: flex-end; 
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            border: 1px solid #efefef;
+        }
+        
+        .option-buttons { display: flex; flex-direction: column; gap: 12px; width: 85%; margin: 0 auto; }
+        .btn-option {
+            background-color: #fff;
+            color: #111;
+            border: none;
+            padding: 14px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            cursor: pointer;
+            transition: transform 0.2s;
+            text-align: center;
+        }
+        .btn-option:active { transform: scale(0.95); }
+
+        .chat-footer {
+            padding: 15px 25px 25px 25px;
+            background-color: transparent;
+        }
+        .input-wrapper {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 5px 15px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .input-wrapper input {
+            flex-grow: 1;
+            padding: 12px 5px;
+            border: none;
+            font-size: 15px;
+            outline: none;
+            color: #111;
+        }
+        .input-wrapper input::placeholder { color: #aaa; }
+        .send-icon { font-size: 28px; color: #111; cursor: pointer; margin-left: 10px; transform: rotate(45deg); line-height: 1; }
+    </style>
+</head>
+<body>
+    <script>
+        if (localStorage.getItem("isLoggedIn") !== "true") { window.location.href = "/login"; }
+    </script>
+
+    <div class="phone-container">
+        <!-- Main App Screen (Image 2) -->
+        <div class="header">
+            <div class="logo-area">
+                <span class="hey-label">hey,</span>
+                <span class="user-name" id="userNameLabel">Cargando...</span>
+            </div>
+            <div class="icons">
+                <span>⚙️</span>
+                <span>👤</span>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="section-title">
+                <h2>Mis productos contratados</h2>
+                <a href="#">Mostrar saldos</a>
+            </div>
+
+            <div class="product-item">
+                <div class="icon">💰</div>
+                <div class="info"><div class="name">Cuentas</div></div>
+                <div class="amount-placeholder"></div>
+            </div>
+
+            <div class="product-item">
+                <div class="icon">💳</div>
+                <div class="info">
+                    <div class="name">Tarjeta de crédito</div>
+                    <div class="status">Estatus: Monto por pagar</div>
+                </div>
+                <div class="amount-placeholder"></div>
+            </div>
+
+            <div class="product-item">
+                <div class="icon">🧡</div>
+                <div class="info"><div class="name">Recompensas</div></div>
+                <div class="amount-placeholder"></div>
+            </div>
+
+            <div class="product-item">
+                <div class="icon">🎯</div>
+                <div class="info"><div class="name">Refiere a tus amigos</div></div>
+                <div class="amount-placeholder"></div>
+            </div>
+
+            <div class="product-item">
+                <div class="icon">📊</div>
+                <div class="info"><div class="name">Fondos de inversión</div></div>
+                <div class="amount-placeholder"></div>
+            </div>
+
+            <div class="product-item">
+                <div class="icon">📉</div>
+                <div class="info"><div class="name">Acciones</div></div>
+                <div class="amount-placeholder"></div>
+            </div>
+
+            <div class="product-item">
+                <div class="icon">🛡️</div>
+                <div class="info"><div class="name">Seguros</div></div>
+                <div class="amount-placeholder"></div>
+            </div>
+        </div>
+
+        <div class="footer-nav">
+            <div class="nav-item active">🏠<br>Inicio</div>
+            <div class="nav-item">💳<br>Pagos</div>
+            <div class="javi-trigger" onclick="toggleChat()">
+                <span>HAVI</span>
+            </div>
+            <div class="nav-item">⇄<br>Transferir</div>
+            <div class="nav-item">📩<br>Buzón</div>
+        </div>
+
+        <!-- Chat Overlay (Images 1 & 3) -->
+        <div id="chatOverlay">
+            <div class="chat-ui-header">
+                <div class="logo-area">
+                    <span class="hey">hey,</span>
+                    <span class="banco">banco</span>
+                </div>
+                <div class="controls" onclick="toggleChat()">
+                    <span>−</span>
+                    <span>X</span>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <!-- Initial Welcome View (Image 1) -->
+                <div id="welcomeView" class="welcome-view">
+                    <div class="bot-intro">
+                        <img src="/img/havi.png" alt="Bot">
+                        <div class="text">
+                            ¡Hola! Soy HeyBot,<br>
+                            tu asistente virtual.<br>
+                            ¡Chatea conmigo!
+                        </div>
+                    </div>
+                    
+                    <div class="option-buttons">
+                        <div class="btn-option" onclick="sendQuickMessage('Fondos de inversión')">Fondos de inversión</div>
+                        <div class="btn-option" onclick="sendQuickMessage('Consultar un estado de cuenta')">Consultar un estado de cuenta</div>
+                        <div class="btn-option" onclick="sendQuickMessage('Realizar una transferencia')">Realizar una transferencia</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-footer">
+                <div class="input-wrapper">
+                    <input type="text" id="chatInput" placeholder="Escriba algo ..." autocomplete="off">
+                    <span class="send-icon" onclick="handleSend()">➤</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const userName = localStorage.getItem("username") || "Eduardo";
+        document.getElementById("userNameLabel").textContent = userName;
+
+        function toggleChat() {
+            const overlay = document.getElementById("chatOverlay");
+            overlay.style.display = (overlay.style.display === "flex") ? "none" : "flex";
+        }
+
+        async function handleSend() {
+            const input = document.getElementById("chatInput");
+            const texto = input.value.trim();
+            if (!texto) return;
+
+            input.value = "";
+            const welcome = document.getElementById("welcomeView");
+            if (welcome) welcome.style.display = "none";
+
+            addMessage(texto, "user");
+            
+            try {
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ texto })
+                });
+                const data = await response.json();
+                addMessage(data.respuesta, "ia");
+            } catch (error) {
+                addMessage("Lo siento, tuve un problema al conectar con Javi. Revisa tu conexión.", "ia");
+            }
+        }
+
+        function addMessage(text, side) {
+            const msgDiv = document.createElement("div");
+            msgDiv.className = `bubble ${side}`;
+            msgDiv.innerHTML = text;
+            const container = document.getElementById("chatMessages");
+            container.appendChild(msgDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function sendQuickMessage(text) {
+            handleSendWithText(text);
+        }
+
+        async function handleSendWithText(texto) {
+            const welcome = document.getElementById("welcomeView");
+            if (welcome) welcome.style.display = "none";
+
+            addMessage(texto, "user");
+            
+            try {
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ texto })
+                });
+                const data = await response.json();
+                addMessage(data.respuesta, "ia");
+            } catch (error) {
+                addMessage("Lo siento, hubo un error.", "ia");
+            }
+        }
+
+        document.getElementById("chatInput").addEventListener("keypress", (e) => {
+            if (e.key === "Enter") handleSend();
+        });
+    </script>
+</body>
+</html>
