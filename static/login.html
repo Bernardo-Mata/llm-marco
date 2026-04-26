@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Hey Banco</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ffffff;
+            color: #000000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            background-color: #f5f5f5;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        h2 { color: #000000; margin-bottom: 25px; }
+        .input-group { margin-bottom: 15px; text-align: left; }
+        label { display: block; margin-bottom: 5px; color: #000000; }
+        input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            background-color: #ffffff;
+            color: #000000;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            background-color: #3f51b5;
+            color: #000000;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        button:hover { background-color: #303f9f; }
+        .error-message {
+            color: #ff5252;
+            margin-top: 15px;
+            display: none;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h2>Hey Banco - Javi</h2>
+        <form id="loginForm">
+            <div class="input-group">
+                <label>Usuario</label>
+                <input type="text" id="username" required placeholder="admin">
+            </div>
+            <div class="input-group">
+                <label>Contraseña</label>
+                <input type="password" id="password" required placeholder="1234">
+            </div>
+            <button type="submit">Ingresar</button>
+            <div id="errorMsg" class="error-message">Usuario o contraseña incorrectos</div>
+        </form>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const errorMsg = document.getElementById('errorMsg');
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const user = document.getElementById('username').value.trim();
+            // La contraseña ya no importa, pero la leemos para que no haya error si se quisiera usar
+            const pass = document.getElementById('password').value;
+
+            if (user) {
+                // Guardamos el nombre del usuario y marcamos sesión iniciada
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('username', user);
+                window.location.href = '/'; 
+            } else {
+                errorMsg.textContent = "Por favor, ingresa un nombre de usuario";
+                errorMsg.style.display = 'block';
+            }
+        });
+
+        // Si ya está logueado, mandarlo al index
+        if (localStorage.getItem('isLoggedIn') === 'true') {
+            window.location.href = '/';
+        }
+    </script>
+</body>
+</html>
